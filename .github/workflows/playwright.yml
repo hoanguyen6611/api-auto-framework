@@ -1,0 +1,40 @@
+name: Playwright API Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Cài dependencies
+        run: npm ci
+
+      - name: Cài Playwright browsers (không cần cho API test nhưng để sẵn nếu mở rộng UI test)
+        run: npx playwright install --with-deps
+
+      - name: Chạy test
+        run: npx playwright test
+        env:
+          REQRES_API_KEY: ${{ secrets.REQRES_API_KEY }}
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
